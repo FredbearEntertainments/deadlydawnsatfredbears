@@ -110,8 +110,8 @@ body{overflow-x:hidden}
 .cols>div{min-width:0}
 #count{white-space:nowrap}
 .machine{width:min(280px,100%);margin:20px auto}
-#globe{width:100%;aspect-ratio:1;border-radius:50%;border:4px solid #9ab;background:radial-gradient(circle at 30% 25%,#fff4,#0000 40%);display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;padding:34px;overflow:hidden}
-#globe i{width:10%;aspect-ratio:1;border-radius:50%;box-shadow:inset -2px -3px 4px #0008}
+#globe{width:100%;aspect-ratio:1;border-radius:50%;border:4px solid #9ab;background:radial-gradient(circle at 30% 25%,#fff4,#0000 40%);position:relative;overflow:hidden}
+#globe i{position:absolute;width:7.6%;aspect-ratio:1;border-radius:50%;box-shadow:inset -2px -3px 4px #0008}
 .base{background:linear-gradient(#c22,#711);border-radius:12px 12px 24px 24px;padding:22px;display:flex;justify-content:center}
 #dial{width:90px;height:90px;border-radius:50%;border:6px solid #999;background:linear-gradient(90deg,#0000 42%,#444 42% 58%,#0000 58%),#ccc;cursor:grab;touch-action:none}
 #ball{display:block;margin:0 auto;width:52px;height:52px;border:0;border-radius:50%;cursor:pointer;box-shadow:inset -6px -8px 10px #0008;animation:pop .9s ease-in}
@@ -494,9 +494,49 @@ let taken = [];
 try{ taken = JSON.parse(localStorage.getItem("gumballs")) || []; }catch{}
 const dial = $("dial");
 const paint = m => "background:hsl(" + Number(BigInt(m.id) % 360n) + " 75% 55%)";
+const balls = new Map(), R = 3.8;
 function fill(){
-  $("globe").replaceChildren(...pool.filter(m => !taken.includes(m.id) && m.id !== out?.id).map(m => el("i", {style:paint(m)})));
+  const want = pool.filter(m => !taken.includes(m.id) && m.id !== out?.id);
+  for(const [id, b] of balls) if(!want.some(m => m.id === id)){ b.node.remove(); balls.delete(id); }
+  want.forEach((m, i) => {
+    if(balls.has(m.id)) return;
+    const node = el("i", {style:paint(m)});
+    balls.set(m.id, {node, x:38 + Math.random() * 24, y:12 - i % 8 * .5, vx:Math.random() - .5, vy:0});
+    $("globe").append(node);
+  });
 }
+function step(){
+  const all = [...balls.values()];
+  for(const b of all){
+    b.px = b.x; b.py = b.y;
+    b.x += b.vx *= .99;
+    b.y += b.vy += .12;
+  }
+  for(let k = 0; k < 4; k++){
+    all.forEach((a, i) => {
+      for(let j = i + 1; j < all.length; j++){
+        const b = all[j], dx = b.x - a.x || .01, dy = b.y - a.y || .01, gap = Math.hypot(dx, dy);
+        if(gap >= R * 2) continue;
+        const push = (R * 2 - gap) / gap / 2;
+        a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
+      }
+      const dx = a.x - 50, dy = a.y - 50, far = Math.hypot(dx, dy);
+      if(far > 50 - R){ a.x = 50 + dx / far * (50 - R); a.y = 50 + dy / far * (50 - R); }
+    });
+  }
+  for(const b of all){
+    const vx = b.x - b.px, vy = b.y - b.py, hit = Math.hypot(b.x - 50, b.y - 50) > 49.9 - R;
+    b.vx = hit && b.vy > 1 ? vx - b.vx * .1 : vx * .96;
+    b.vy = hit && b.vy > 1 ? -b.vy * .35 : vy * .98;
+    b.node.style.left = b.x - R + "%";
+    b.node.style.top = b.y - R + "%";
+  }
+}
+function animate(){
+  if(!$("discovery").hidden) step();
+  requestAnimationFrame(animate);
+}
+animate();
 async function discover(){
   try{
     if(!server) await findServer();
@@ -505,9 +545,14 @@ async function discover(){
     pool = [];
   }
   fill();
+  if(!out && pool.some(m => !taken.includes(m.id))) $("card").textContent = "";
 }
-function vend(){
-  if(out) return;
+let busy = false;
+async function vend(){
+  if(out || busy) return;
+  busy = true;
+  await discover();
+  busy = false;
   const left = pool.filter(m => !taken.includes(m.id));
   out = left[Math.floor(Math.random() * left.length)] || null;
   const card = $("card");
@@ -558,7 +603,8 @@ dial.onpointermove = e => {
 dial.onpointerup = dial.onpointercancel = () => angle = null;
 dial.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); vend(); } };
 tabOf("discovery").addEventListener("click", discover);
-setInterval(() => { if(!$("discovery").hidden) discover(); }, 15000);
+setInterval(() => { if(!$("discovery").hidden) discover(); }, 3000);
+addEventListener("focus", () => { if(!$("discovery").hidden) discover(); });
 if(location.hash === "#discovery"){ show("discovery"); discover(); }
 const boot = $("bootup"), power = $("power"), page = document.querySelector("main");
 boot.hidden = false;
