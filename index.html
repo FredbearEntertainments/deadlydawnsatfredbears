@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadly Dawns At Fredbears</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--g:#2bff2b;--d:#0f7a1f;--bg:#010801}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--g);font:16px/1.5 Silkscreen,monospace;text-transform:uppercase;text-shadow:0 0 6px #2bff2b88;min-height:100vh;min-height:100dvh;display:flex;padding:14px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;border:2px solid var(--d);padding:clamp(16px,3vw,48px)}
+h1{font-size:clamp(24px,5vw,48px);font-weight:400;line-height:1}
+h2{font-weight:400;font-size:24px;margin-bottom:12px}
+h3{font-weight:400;font-size:20px;border-top:2px solid var(--d);padding-top:10px;margin-top:18px}
+.cols{flex:1;display:grid;grid-template-columns:230px 1fr;gap:24px;margin-top:24px;border-top:2px solid var(--d);padding-top:20px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--g);font:inherit;text-transform:inherit;padding:6px 10px;cursor:pointer}
+nav button:hover,nav button:focus-visible,nav button[aria-selected=true]{background:var(--g);color:var(--bg);text-shadow:none;outline:0}
+section{min-height:280px}
+#clock{font-size:clamp(28px,5vw,56px);margin:12px 0;white-space:nowrap}
+p{margin-bottom:12px;max-width:60ch}
+label{display:block;cursor:pointer;margin-bottom:8px}
+input{accent-color:var(--g);width:18px;height:18px}
+#status{border-top:2px solid var(--d);margin-top:20px;padding-top:12px;color:#1fa82a}
+#fx{display:none;position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.crt #fx{display:block}
+#fx i{position:absolute;inset:0}
+.scan{background:repeating-linear-gradient(transparent 0 2px,#0007 2px 4px)}
+.vig{background:radial-gradient(ellipse,transparent 55%,#000e);box-shadow:inset 0 0 90px #000}
+#fx .noise{inset:-100px;opacity:.09;animation:noise .4s steps(5) infinite;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#fx .tear{bottom:auto;height:40px;top:100%;background:#2bff2b14;animation:roll 9s linear infinite}
+.crt main{text-shadow:2px 0 #ff004066,-2px 0 #0090ff66,0 0 8px #2bff2b;animation:wobble 5s infinite}
+.crt [aria-selected=true]{text-shadow:none}
+@keyframes noise{20%{transform:translate(40px,-60px)}40%{transform:translate(-70px,30px)}60%{transform:translate(20px,80px)}80%{transform:translate(-40px,-30px)}}
+@keyframes roll{to{top:-40px}}
+@keyframes wobble{0%,92%,96%,100%{transform:none}93%{transform:translateX(3px) skewX(.4deg)}95%{transform:translateX(-2px)}}
+@media(prefers-reduced-motion:reduce){.crt main,#fx i{animation:none}#fx .tear{display:none}}
+@media(max-width:640px){.cols{grid-template-columns:1fr}#clock{font-size:8vw}}
+#bootup{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:24px;text-align:center}
+#bootup[hidden]{display:none}
+#log{font:inherit;white-space:pre-wrap;min-height:8em;text-align:left}
+#power{font:inherit;text-transform:inherit;color:var(--g);background:none;border:2px solid var(--g);padding:12px 24px;cursor:pointer}
+#power:hover,#power:focus-visible{background:var(--g);color:var(--bg);text-shadow:none}
+.hud{position:absolute;top:24px;left:24px;right:24px;display:flex;justify-content:space-between}
+.rec{color:#ff3b3b;text-shadow:0 0 8px #ff3b3b;animation:blink 1s steps(1) infinite}
+#bootup strong{font-weight:400;font-size:clamp(26px,7vw,64px);line-height:1.1;animation:glitch 3s infinite}
+#power{animation:pulse 1.6s infinite}
+#bar{width:min(360px,80vw);letter-spacing:2px}
+main.on{animation:tvon .6s ease-out}
+@keyframes blink{50%{opacity:0}}
+@keyframes glitch{0%,90%,100%{transform:none}92%{transform:translate(-6px,2px) skewX(12deg)}95%{transform:translate(5px,-2px)}}
+@keyframes pulse{50%{box-shadow:0 0 24px var(--g)}}
+@keyframes tvon{0%{transform:scale(1,.004)}50%{transform:scale(1,.02)}}
+@media(prefers-reduced-motion:reduce){#bootup,#bootup *,main.on{animation:none!important}}
+a{color:var(--g)}
+footer{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
+iframe{display:block;width:100%;max-width:720px;aspect-ratio:16/9;border:2px solid var(--d);margin-bottom:12px}
+iframe[hidden]{display:none}
+#thumb img{display:block;width:100%;max-width:720px;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--d);margin-bottom:12px}
+#big{font-size:clamp(48px,10vw,96px);display:flex;align-items:center;gap:20px}
+#count{display:inline-block}
+#delta{font-size:28px}
+.up{animation:up .8s ease-out;color:#8cff8c}
+.down{animation:down .8s ease-out;color:#ffb000}
+#graph{display:block;width:100%;height:220px;border:2px solid var(--d);margin:12px 0;background:repeating-linear-gradient(transparent 0 53px,#0f7a1f55 53px 54px)}
+#line{fill:none;stroke:var(--g);stroke-width:3;vector-effect:non-scaling-stroke}
+@keyframes up{40%{transform:translateY(-18px) scale(1.15)}}
+@keyframes down{40%{transform:translateY(18px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.up,.down{animation:none}}
+#status{position:fixed;left:16px;right:16px;bottom:16px;z-index:10;margin:0;padding:10px 16px;background:var(--bg);color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{margin-bottom:64px}
+main[inert]+#status{visibility:hidden}
+#status{border:2px solid var(--d)}
+#chart{position:relative;margin:12px 0}
+#chart #graph{margin:0}
+#dots{position:absolute;inset:2px}
+#dots button{position:absolute;width:12px;height:12px;margin:-6px;padding:0;border:0;border-radius:50%;background:var(--g);cursor:pointer}
+#dots button:hover,#dots button:focus{z-index:2;outline:2px solid #fff}
+#dots button:hover::after,#dots button:focus::after{content:attr(data-tip);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--bg);color:var(--g);border:2px solid var(--d);padding:6px 10px;font:14px Silkscreen,monospace;pointer-events:none}
+#dots button.left::after{left:0;transform:none}
+#dots button.right::after{left:auto;right:0;transform:none}
+#power,#power:hover,#power:focus-visible{border:0;background:none;color:var(--g);animation:fade 2.4s ease-in-out infinite}
+#power:hover,#power:focus-visible{text-decoration:underline}
+#power[hidden]{display:none}
+@keyframes fade{50%{opacity:.4}}
+.stage{perspective:900px;display:flex;justify-content:center;padding:90px 0 40px}
+.tv{position:relative;width:min(380px,82%);transform-style:preserve-3d;transform:rotateX(-6deg) rotateY(-18deg);cursor:pointer;outline:0}
+.front{display:flex;gap:12px;padding:18px;background:repeating-linear-gradient(92deg,#0000 0 7px,#0003 7px 9px),linear-gradient(#6b4226,#3a2112);border-radius:14px;border:2px solid #8a5a36;box-shadow:0 30px 40px #000c,inset 0 2px 6px #fff3}
+.top,.side{position:absolute;background:linear-gradient(#4a2c18,#24140a)}
+.top{left:10px;right:10px;bottom:100%;height:70px;transform-origin:bottom;transform:rotateX(90deg)}
+.side{top:10px;bottom:10px;left:100%;width:70px;transform-origin:left;transform:rotateY(90deg)}
+.tv::before,.tv::after{content:"";position:absolute;bottom:100%;left:50%;width:4px;height:80px;background:linear-gradient(#ddd,#555);transform-origin:bottom;transform:translateZ(-35px) rotate(-35deg)}
+.tv::after{transform:translateZ(-35px) rotate(35deg)}
+.screen{position:relative;flex:1;aspect-ratio:4/3;overflow:hidden;background:radial-gradient(ellipse at 35% 25%,#2a332d,#050705 70%);border:8px solid #111;border-radius:18% / 22%;box-shadow:inset 0 0 30px #000}
+.snow{position:absolute;inset:-100px;opacity:0;transition:opacity .2s;background:#333 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.screen span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(24px,7vw,40px);color:#eee;text-shadow:0 0 8px #000,0 0 14px #000;opacity:0;transition:opacity .2s}
+.panel{display:flex;flex-direction:column;align-items:center;gap:14px;width:46px}
+.knob{width:34px;height:34px;border-radius:50%;background:conic-gradient(#999,#333,#bbb,#333,#999);box-shadow:0 3px 5px #000}
+.speaker{flex:1;width:36px;background:repeating-linear-gradient(#111 0 4px,#7a5b40 4px 7px)}
+.tv:hover .snow,.tv:focus .snow{opacity:.7;animation:noise .8s steps(6) infinite}
+.tv:hover span,.tv:focus span{opacity:1;transition:opacity 10s linear .5s}
+@media(prefers-reduced-motion:reduce){.tv .snow{animation:none!important}}
+.tv.off .snow{opacity:0;animation:none}
+.tv.off span{opacity:0;transition:none}
+nav a{display:block;padding:6px 10px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:var(--g);color:var(--bg);text-shadow:none;outline:0}
+nav button[hidden]{display:none}
+body{overflow-x:hidden}
+.cols>div{min-width:0}
+#count{white-space:nowrap}
+.machine{width:min(280px,100%);margin:20px auto}
+#globe{width:100%;aspect-ratio:1;border-radius:50%;border:4px solid #9ab;background:radial-gradient(circle at 30% 25%,#fff4,#0000 40%);display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;padding:34px;overflow:hidden}
+#globe i{width:10%;aspect-ratio:1;border-radius:50%;box-shadow:inset -2px -3px 4px #0008}
+.base{background:linear-gradient(#c22,#711);border-radius:12px 12px 24px 24px;padding:22px;display:flex;justify-content:center}
+#dial{width:90px;height:90px;border-radius:50%;border:6px solid #999;background:linear-gradient(90deg,#0000 42%,#444 42% 58%,#0000 58%),#ccc;cursor:grab;touch-action:none}
+#ball{display:block;margin:0 auto;width:52px;height:52px;border:0;border-radius:50%;cursor:pointer;box-shadow:inset -6px -8px 10px #0008;animation:pop .9s ease-in}
+@keyframes pop{0%{transform:translateY(-90px) scale(.4)}60%{transform:translateY(0)}78%{transform:translateY(-22px)}}
+#card{width:min(360px,100%);margin:0 auto;text-align:center;min-height:60px}
+#note{position:fixed;inset:0;z-index:25;background:#000c;display:grid;place-items:center;padding:20px}
+#note>div{width:min(380px,100%);max-height:80vh;overflow:auto;background:#e8dfc4;color:#222;text-shadow:none;text-transform:none;text-align:center;overflow-wrap:anywhere;padding:24px}
+#note img{width:56px;height:56px;border-radius:50%;display:block;margin:0 auto 8px}
+#note p{margin:12px auto}
+#note button{font:inherit;cursor:pointer}
+.tag{display:inline-block;background:#1e1f22;color:#fff;padding:4px 12px;border-radius:6px}
+.gradient{color:transparent;background-clip:text;-webkit-background-clip:text}
+</style>
+</head>
+<body class="crt">
+<div id="fx" aria-hidden="true"><i class="scan"></i><i class="noise"></i><i class="tear"></i><i class="vig"></i></div>
+<div id="bootup" hidden>
+  <div class="hud"><span>Cam 01</span><span id="now"></span><span class="rec">● Rec</span></div>
+  <strong>Deadly Dawns<br>At Fredbears</strong>
+  <button id="power">Click To Begin Terminal</button>
+  <div id="bar" aria-hidden="true"></div>
+  <pre id="log" aria-live="polite"></pre>
+</div>
+<main>
+  <h1>Deadly Dawns At Fredbears</h1>
+  <p>Asymmetrical VR horror. Survive the night, or end it.</p>
+  <div class="cols">
+    <nav role="tablist" aria-label="Terminal menu">
+      <button role="tab" data-tab="boot" data-desc="Get Deadly Dawns At Fredbears"><i class="fa-solid fa-fw fa-download" aria-hidden="true"></i> Get The Game</button>
+      <button role="tab" data-tab="trailer" data-desc="Watch the footage"><i class="fa-solid fa-fw fa-film" aria-hidden="true"></i> Trailer</button>
+      <button role="tab" data-tab="players" data-desc="Watch the active players"><i class="fa-solid fa-fw fa-chart-line" aria-hidden="true"></i> Active players</button>
+      <button role="tab" data-tab="about" data-desc="How a night works"><i class="fa-solid fa-fw fa-gamepad" aria-hidden="true"></i> How to play</button>
+      <button role="tab" data-tab="roster" data-desc="Meet the animatronics"><i class="fa-solid fa-fw fa-robot" aria-hidden="true"></i> Animatronics</button>
+      <button role="tab" data-tab="terms" data-desc="Read the terms of service"><i class="fa-solid fa-fw fa-file-lines" aria-hidden="true"></i> Read terms</button>
+      <button role="tab" data-tab="settings" data-desc="View the settings and edit"><i class="fa-solid fa-fw fa-gear" aria-hidden="true"></i> Settings</button>
+      <button role="tab" data-tab="discovery" data-desc="Spin for a message"><i class="fa-solid fa-fw fa-circle-dot" aria-hidden="true"></i> Discovery</button>
+      <a href="https://discord.gg/NjSsbBVXbG" target="_blank" rel="noopener"><i class="fa-brands fa-fw fa-discord" aria-hidden="true"></i> Join Our Server</a>
+    </nav>
+    <div>
+      <section id="boot">
+        <h2>Get The Game</h2>
+        <div class="stage">
+          <div class="tv" id="tv" tabindex="0" role="link" aria-label="Get Deadly Dawns At Fredbears on itch.io, opens in a new tab">
+            <div class="top"></div><div class="side"></div>
+            <div class="front">
+              <div class="screen"><div class="snow"></div><span>ITS ME</span></div>
+              <div class="panel"><i class="knob"></i><i class="knob"></i><i class="speaker"></i></div>
+            </div>
+          </div>
+        </div>
+        <p>The game boots in</p>
+        <div id="clock" role="timer">--:--:--:--</div>
+        <p>Days : hours : minutes : seconds</p>
+        <p id="date"></p>
+        <p>Active players: <span id="online">--</span><br>All-time peak: <span id="peak">--</span><br>Total players: <span id="total">--</span></p>
+      </section>
+      <section id="trailer" hidden>
+        <h2>Trailer</h2>
+        <iframe id="video" title="Deadly Dawns At Fredbears trailer" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <a id="thumb" href="https://www.youtube.com/watch?v=5VVWkkh593k" target="_blank" rel="noopener" hidden><img src="https://img.youtube.com/vi/5VVWkkh593k/hqdefault.jpg" alt="Play the trailer on YouTube"></a>
+        <p><a href="https://www.youtube.com/watch?v=5VVWkkh593k" target="_blank" rel="noopener">Watch on YouTube</a></p>
+      </section>
+      <section id="players" hidden>
+        <h2>Active players</h2>
+        <div id="big"><span id="count">--</span> <span id="delta" aria-live="polite"></span></div>
+        <div id="chart"><svg id="graph" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Active players over time"><polyline id="line"/></svg><div id="dots"></div></div>
+        <p id="range">Waiting for data</p>
+      </section>
+      <section id="discovery" hidden>
+        <h2>Discovery</h2>
+        <p>Hold the dial and spin it in a full circle.</p>
+        <div class="machine"><div id="globe"></div><div class="base"><button id="dial" aria-label="Spin the dial"></button></div></div>
+        <div id="card" aria-live="polite"></div>
+      </section>
+      <section id="about" hidden>
+        <h2>How to play</h2>
+        <p>Up to 20 players: 19 Nightguards against 1 Animatronic. Move with your arms.</p>
+        <h3>The round</h3>
+        <p>Vote on a map and gamemode, then stay alive for 5 minutes.</p>
+        <h3>Final hour</h3>
+        <p>At 5:00 AM the killer sees every survivor and gets faster.</p>
+        <h3>Escape</h3>
+        <p>At 6:00 AM you have 2 minutes 30 seconds to get out of the pizzeria. Anyone left inside dies.</p>
+      </section>
+      <section id="roster" hidden>
+        <h2>Animatronics</h2>
+        <h3>Freddy: mobility killer (free)</h3>
+        <p>Har Har Har Har Har: turns invisible and speeds up, but leaves sound and particles behind. No killing while unseen.</p>
+        <h3>Bonnie: stealth killer (1,500 Fazcoins)</h3>
+        <p>Slow and silent. Climbs walls and hangs from roofs, though climbing makes noise.</p>
+        <h3>Chica: ranged killer (2,000 Fazcoins)</h3>
+        <p>Sends Ms. Cupcake flying wherever she looks, then blows it up.</p>
+        <h3>Foxy: melee killer (3,000 Fazcoins)</h3>
+        <p>Fast, loud and strong. Catches you with the hook.</p>
+        <h3>Endoskeleton: brute killer (4,000 Fazcoins)</h3>
+        <p>Slow and loud. Carries a sawblade and sees nearby body heat through walls.</p>
+      </section>
+      <section id="terms" hidden>
+        <h2>Terms of service</h2>
+        <p>Last Updated: December 17, 2026</p>
+        <h3>1. Acceptance of Terms</h3>
+        <p>By downloading, installing, accessing, or playing Deadly Dawns at Fredbear's ("the Game"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not access or play the Game.</p>
+        <h3>2. Eligibility and Age Requirements</h3>
+        <p>You must be at least 13 years old (or the minimum age of digital consent in your region) to play the Game. If you are under 18, you confirm that you have reviewed these Terms with a parent or legal guardian and have their permission to play.</p>
+        <h3>3. Limited License and No Reverse-Engineering</h3>
+        <p>Subject to your compliance with these Terms, Da Fredbear ("Developer") grants you a personal, non-exclusive, non-transferable, revocable license to access and play the Game for non-commercial entertainment purposes. You may not copy, modify, distribute, sell, decompile, unpack, or reverse-engineer the Game, its binaries, or any of its assets.</p>
+        <h3>4. Engine, Fan-Game Notice, and IP</h3>
+        <p>Deadly Dawns at Fredbear's is built with the Godot Engine (© 2014–present Godot Engine contributors, © 2007–2014 Juan Linietsky, Ariel Manzur), licensed under the MIT License. This project is an independent, non-commercial fan-made tribute inspired by the Five Nights at Freddy's franchise. It is not affiliated with, endorsed, or sponsored by Scott Cawthon, and all original Five Nights at Freddy's characters, lore, and trademarks remain the property of their respective rights holders. Original code, custom maps, and bespoke assets created for this project belong to the Developer.</p>
+        <h3>5. Player Conduct and Online Behavior</h3>
+        <p>Because the Game includes live online multiplayer and peer-to-peer connections, you agree to treat other players with respect. Harassment, hate speech, slurs, toxicity, threats, spamming, or sharing inappropriate content via voice chat, text, or custom usernames is strictly prohibited.</p>
+        <h3>6. Cheating, Server Attacks, and Ban Evasion</h3>
+        <p>You may not attack, DDoS, flood, spoof, or interfere with the Game's servers, signaling relays, or peer connections in any way. Using cheats, hacks, unauthorized mods, exploits, or tools—including VPNs, proxies, spoofers, or alternate accounts—specifically to circumvent security restrictions, evade bans, or bypass moderation is strictly prohibited.</p>
+        <h3>7. Moderation and Voice Transcription</h3>
+        <p>The Game utilizes in-game reporting systems, automated voice transcription review, and Management oversight to enforce these Terms. By using voice chat, you consent to your microphone audio being transmitted to online servers solely to generate text transcripts for safety and moderation purposes. Raw voice audio is never recorded or stored; only generated text transcripts are processed, restricted strictly to authorized Management and moderation staff, and retained only as long as necessary to review reports or enforce bans before being deleted. The Developer and authorized moderators reserve the right to warn, kick, mute, or permanently ban any player at any time for violating these Terms.</p>
+        <h3>8. Privacy and Peer-to-Peer Networking</h3>
+        <p>Because the Game uses WebRTC peer-to-peer networking to connect players, your IP address may be visible to other peers in your session depending on network routing, alongside your display name, player ID, moderation reports, and generated text transcripts. Raw voice audio is never saved anywhere, and all collected data is used solely to operate multiplayer sessions and maintain lobby safety—never sold or used for advertising. Full details on how data is handled are outlined in our Privacy Policy. Do not share sensitive personal information in public lobbies.</p>
+        <h3>9. Health, Safety, and VR Warning</h3>
+        <p>The Game contains loud noises, flashing lights, sudden jumpscares, and intense virtual reality movement. You are responsible for clearing your physical play space, taking regular breaks, and stopping immediately if you experience dizziness, nausea, eye strain, or discomfort.</p>
+        <h3>10. Disclaimers, Limitation of Liability, and Changes</h3>
+        <p>The Game is provided "as is" and "as available" without warranties of any kind, and online servers or features may be modified, paused, or discontinued at any time. To the fullest extent permitted by law—and without limiting any non-excludable statutory rights you may have under local consumer laws—the Developer is not liable for any indirect damages, data loss, or physical injury resulting from your use of the Game. We may update these Terms at any time, and continued play constitutes acceptance of the revised Terms.</p>
+      </section>
+      <section id="settings" hidden>
+        <h2>Settings</h2>
+        <label><input type="checkbox" id="crt" checked> CRT effects</label>
+        <label><input type="checkbox" id="snd" checked> Terminal sounds</label>
+        <label><input type="checkbox" id="rain" checked> Rain ambience</label>
+        <label><input type="checkbox" id="full"> Full screen</label>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <a href="https://www.youtube.com/watch?v=5VVWkkh593k" target="_blank" rel="noopener"><i class="fa-brands fa-youtube" aria-hidden="true"></i> YouTube</a>
+    <a href="https://github.com/FredbearEntertainments/deadlydawnsatfredbears" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a>
+  </footer>
+</main>
+<div id="status" aria-live="polite"></div>
+<script>
+const TUNNEL = "https://raw.githubusercontent.com/FredbearEntertainments/deadlydawnsatfredbears/main/Tunnel.txt";
+const release = new Date("2027-01-02T00:00:00-06:00");
+const $ = id => document.getElementById(id);
+const tabs = [...document.querySelectorAll("[role=tab]")];
+let audio, typing;
+
+function beep(freq = 700, len = .05, vol = .04){
+  if(!$("snd").checked || !navigator.userActivation?.hasBeenActive) return;
+  try{
+    audio ||= new AudioContext();
+    audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+  }catch{}
+}
+function type(text){
+  clearInterval(typing);
+  let i = 0;
+  typing = setInterval(() => {
+    $("status").textContent = "> " + text.slice(0, ++i) + "_";
+    if(i % 2) beep(1500 + Math.random() * 500, .015, .015);
+    if(i >= text.length) clearInterval(typing);
+  }, 18);
+}
+var rainGain;
+function mixRain(){
+  if(!rainGain) return;
+  const on = $("rain").checked && $("trailer").hidden;
+  rainGain.gain.setTargetAtTime(on ? .35 : 0, audio.currentTime, .8);
+}
+function startRain(){
+  if(rainGain) return;
+  try{
+    audio ||= new AudioContext();
+    audio.resume();
+    const rate = audio.sampleRate, size = rate * 12, buffer = audio.createBuffer(2, size, rate);
+    for(let c = 0; c < 2; c++){
+      const data = buffer.getChannelData(c);
+      let low = 0;
+      for(let i = 0; i < size; i++){
+        low = (low + (Math.random() * 2 - 1) * .02) / 1.02;
+        data[i] = low * .9;
+      }
+      for(let d = 0; d < 12 * 350; d++){
+        const at = Math.floor(Math.random() * size), len = Math.floor(rate * (.002 + Math.random() * .008));
+        const loud = Math.random() ** 4 * .6, smooth = .08 + Math.random() * .35;
+        let v = 0;
+        for(let i = 0; i < len; i++){
+          v += (Math.random() * 2 - 1 - v) * smooth;
+          data[(at + i) % size] += v * loud * Math.exp(-5 * i / len);
+        }
+      }
+      for(let d = 0; d < 40; d++){
+        const at = Math.floor(Math.random() * size), len = Math.floor(rate * .06);
+        const pitch = 500 + Math.random() * 900, loud = .03 + Math.random() * .08;
+        for(let i = 0; i < len; i++){
+          const t = i / rate;
+          data[(at + i) % size] += Math.sin(2 * Math.PI * pitch * (t + t * t * 6)) * Math.exp(-t * 90) * Math.min(1, i / 60) * loud;
+        }
+      }
+    }
+    const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+    source.buffer = buffer;
+    source.loop = true;
+    filter.type = "lowpass";
+    filter.frequency.value = 4500;
+    rainGain = audio.createGain();
+    rainGain.gain.value = 0;
+    source.connect(filter).connect(rainGain).connect(audio.destination);
+    source.start();
+    mixRain();
+  }catch{}
+}
+function show(id){
+  stopHiss();
+  const tab = tabs.find(t => t.dataset.tab === id && !t.hidden) || tabs[0];
+  tabs.forEach(t => {
+    t.setAttribute("aria-selected", t === tab);
+    $(t.dataset.tab).hidden = t !== tab;
+  });
+  const video = $("video"), local = !/^https?:$/.test(location.protocol) || location.origin === "null";
+  video.hidden = local;
+  $("thumb").hidden = !local;
+  const src = !local && tab.dataset.tab === "trailer" ? "https://www.youtube-nocookie.com/embed/5VVWkkh593k" : "about:blank";
+  if(video.getAttribute("src") !== src) video.setAttribute("src", src);
+  mixRain();
+  type(tab.dataset.desc);
+}
+tabs.forEach(t => t.onclick = () => { show(t.dataset.tab); try{ beep(520, .09); history.replaceState(null, "", "#" + t.dataset.tab); }catch{} });
+tabs.forEach(t => t.onpointerenter = () => beep(950, .03, .02));
+document.querySelectorAll("input").forEach(c => c.addEventListener("change", () => beep(c.checked ? 880 : 440, .08)));
+addEventListener("keydown", e => {
+  const open = tabs.filter(t => !t.hidden);
+  const i = open.indexOf(document.activeElement);
+  const step = {ArrowDown:1, ArrowUp:-1}[e.key];
+  if(i < 0 || !step) return;
+  e.preventDefault();
+  const next = open[(i + step + open.length) % open.length];
+  next.focus(); next.click();
+});
+$("rain").onchange = mixRain;
+$("crt").onchange = e => document.body.classList.toggle("crt", e.target.checked);
+const full = $("full");
+full.parentElement.hidden = !document.fullscreenEnabled;
+full.onchange = () => full.checked ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+document.addEventListener("fullscreenchange", () => full.checked = !!document.fullscreenElement);
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+const ASSETS = [];
+let server = "", last = null;
+const seen = [];
+
+async function get(url){
+  const r = await fetch(url, {cache:"no-store", signal:AbortSignal.timeout(6000)});
+  if(!r.ok) throw new Error();
+  return r;
+}
+async function findServer(){
+  const url = (await (await get(TUNNEL)).text()).trim().replace(/\/+$/, "");
+  if(!url.startsWith("https://")) throw new Error();
+  server = url;
+}
+async function players(){
+  try{
+    if(!server) await findServer();
+    const d = await (await get(server + "/ActivePlayers")).json();
+    $("online").textContent = d.activePlayers;
+    $("peak").textContent = d.peak;
+    $("total").textContent = d.total;
+    change(d.activePlayers);
+    graph(d.history, d.activePlayers);
+    return true;
+  }catch{
+    server = "";
+    last = null;
+    $("count").textContent = "--";
+    $("online").textContent = $("peak").textContent = $("total").textContent = "--";
+    return false;
+  }
+}
+function change(n){
+  const count = $("count"), from = last;
+  last = n;
+  count.textContent = n;
+  if(from === null || from === n) return;
+  const way = n > from ? "up" : "down";
+  $("delta").textContent = (n > from ? "▲ +" : "▼ ") + (n - from);
+  for(const el of [count, $("delta")]){
+    el.classList.remove("up", "down");
+    void el.offsetWidth;
+    el.classList.add(way);
+  }
+  beep(n > from ? 660 : 440, .1);
+  setTimeout(() => beep(n > from ? 990 : 290, .15), 100);
+}
+function graph(history, n){
+  const now = Math.floor(Date.now() / 1000);
+  if(!history) seen.push([now, n]);
+  if(seen.length > 1440) seen.shift();
+  const points = history ? [...history, [now, n]] : seen;
+  const top = Math.max(5, ...points.map(p => p[1])), start = points[0][0], span = Math.max(1, now - start);
+  $("line").setAttribute("points", points.map(([t, v]) => (t - start) / span * 600 + "," + (195 - v / top * 190)).join(" "));
+  const every = Math.ceil(points.length / 60);
+  $("dots").replaceChildren(...points.filter((p, i) => (points.length - 1 - i) % every === 0).map(([t, v]) => {
+    const dot = document.createElement("button"), x = (t - start) / span * 100;
+    const when = new Date(t * 1000).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+    dot.style.left = x + "%";
+    dot.style.top = (195 - v / top * 190) / 2 + "%";
+    dot.dataset.tip = v + (v === 1 ? " player, " : " players, ") + when;
+    dot.setAttribute("aria-label", dot.dataset.tip);
+    if(x < 25) dot.className = "left";
+    if(x > 75) dot.className = "right";
+    return dot;
+  }));
+  $("range").textContent = "Last " + Math.max(1, Math.round(span / 60)) + " min. Top of graph: " + top;
+}
+async function preload(url){
+  const r = await fetch(url, {cache:"force-cache", signal:AbortSignal.timeout(15000)});
+  if(!r.ok) throw new Error();
+  await r.blob();
+}
+function tick(){
+  $("now").textContent = new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  const s = Math.max(0, Math.floor((release - Date.now()) / 1000));
+  const two = n => String(n).padStart(2, "0");
+  $("clock").textContent = s ? [s/86400, s/3600%24, s/60%60, s%60].map(n => two(Math.floor(n))).join(":") : "Out now";
+}
+$("date").textContent = "Release: " + release.toLocaleString([], {dateStyle:"long", timeStyle:"short"});
+tick(); setInterval(tick, 1000);
+setInterval(players, 10000);
+show(location.hash.slice(1));
+
+const tv = $("tv");
+var hiss;
+function stopHiss(){
+  if(hiss) hiss.stop();
+  hiss = null;
+}
+function startHiss(){
+  if(hiss || !$("snd").checked || !navigator.userActivation?.hasBeenActive) return;
+  try{
+    audio ||= new AudioContext();
+    audio.resume();
+    const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0, audio.currentTime);
+    gain.gain.linearRampToValueAtTime(.05, audio.currentTime + .2);
+    hiss = audio.createBufferSource();
+    hiss.buffer = buffer;
+    hiss.loop = true;
+    hiss.connect(gain).connect(audio.destination);
+    hiss.start();
+  }catch{}
+}
+function play(){
+  beep(880, .08);
+  window.open("https://da-fredbear.itch.io/deadly-dawns-at-fredbears", "_blank", "noopener");
+  tv.classList.add("off");
+  stopHiss();
+  tv.blur();
+}
+tv.onclick = play;
+tv.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); play(); } };
+tv.onpointerenter = tv.onfocus = () => { tv.classList.remove("off"); startHiss(); };
+function resetTv(){
+  tv.classList.remove("note");
+  tv.querySelector("span").textContent = "ITS ME";
+}
+tv.onpointerleave = () => { tv.classList.remove("off"); tv.blur(); stopHiss(); resetTv(); };
+tv.onblur = () => { stopHiss(); if(!tv.matches(":hover")) resetTv(); };
+addEventListener("blur", stopHiss);
+document.addEventListener("visibilitychange", stopHiss);
+
+const tabOf = id => tabs.find(t => t.dataset.tab === id);
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+let pool = [], turned = 0, angle = null, out = null;
+let taken = [];
+try{ taken = JSON.parse(localStorage.getItem("gumballs")) || []; }catch{}
+const dial = $("dial");
+const paint = m => "background:hsl(" + Number(BigInt(m.id) % 360n) + " 75% 55%)";
+function fill(){
+  $("globe").replaceChildren(...pool.filter(m => !taken.includes(m.id) && m.id !== out?.id).map(m => el("i", {style:paint(m)})));
+}
+async function discover(){
+  try{
+    if(!server) await findServer();
+    pool = await (await get(server + "/discovery")).json();
+  }catch{
+    pool = [];
+  }
+  fill();
+}
+function vend(){
+  if(out) return;
+  const left = pool.filter(m => !taken.includes(m.id));
+  out = left[Math.floor(Math.random() * left.length)] || null;
+  const card = $("card");
+  if(!out){ card.textContent = "No new gumballs right now"; return; }
+  const ball = el("button", {id:"ball", ariaLabel:"Open your gumball", style:paint(out), onclick:open_});
+  card.replaceChildren(ball);
+  fill();
+  beep(300, .15, .1);
+}
+function open_(){
+  const m = out, note = el("div", {id:"note"}), paper = el("div", {role:"dialog", ariaModal:"true"});
+  const close = el("button", {textContent:"Close", onclick:() => note.remove()});
+  const name = el("b", {textContent:m.name}), tag = el("span", {className:"tag"});
+  const colors = (m.colors || []).filter(c => /^#[0-9a-f]{6}$/i.test(c));
+  if(colors.length > 1){
+    name.className = "gradient";
+    name.style.backgroundImage = "linear-gradient(90deg," + colors.join(",") + ")";
+  } else if(colors.length) name.style.color = colors[0];
+  tag.append(name);
+  paper.append(el("img", {src:m.icon, alt:""}), tag, el("p", {textContent:m.text}), close);
+  note.append(paper);
+  note.onclick = e => { if(e.target === note) note.remove(); };
+  note.onkeydown = e => { if(e.key === "Escape") note.remove(); };
+  document.body.append(note);
+  close.focus();
+  taken = [...taken, m.id].slice(-500);
+  try{ localStorage.setItem("gumballs", JSON.stringify(taken)); }catch{}
+  out = null;
+  $("card").replaceChildren();
+  chime_();
+}
+const chime_ = () => beep(880, .2);
+function turn(by){
+  const before = Math.floor(turned / 30);
+  turned += by;
+  if(Math.floor(turned / 30) !== before) beep(1400, .02);
+  if(turned >= 360){ turned = 0; angle = null; vend(); }
+  dial.style.transform = "rotate(" + turned + "deg)";
+}
+const heading = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+dial.onpointerdown = e => { dial.setPointerCapture(e.pointerId); angle = heading(e); };
+dial.onpointermove = e => {
+  if(angle === null) return;
+  const next = heading(e), by = (next - angle + 540) % 360 - 180;
+  angle = next;
+  if(by > 0) turn(by);
+};
+dial.onpointerup = dial.onpointercancel = () => angle = null;
+dial.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); vend(); } };
+tabOf("discovery").addEventListener("click", discover);
+setInterval(() => { if(!$("discovery").hidden) discover(); }, 15000);
+if(location.hash === "#discovery"){ show("discovery"); discover(); }
+const boot = $("bootup"), power = $("power"), page = document.querySelector("main");
+boot.hidden = false;
+page.inert = true;
+power.focus();
+power.onclick = async () => {
+  power.hidden = true;
+  beep(220, .3);
+  startRain();
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const steps = [
+    ["Starting Terminal", () => Promise.race([document.fonts.load("16px Silkscreen"), wait(4000)])],
+    ["Requesting Information", findServer],
+    ["Fetching Models And Pictures", () => Promise.all(ASSETS.map(preload))],
+    ["Connecting To Endpoints", async () => { if(!await players()) throw new Error(); }],
+    ["Wiring Up The Finals", async () => { tick(); show(location.hash.slice(1)); }],
+    ["Booting", async () => {}]
+  ];
+  const bar = n => {
+    const done = Math.round(n / steps.length * 10);
+    $("bar").textContent = "[" + "#".repeat(done) + "-".repeat(10 - done) + "]";
+  };
+  bar(0);
+  for(const [n, [label, work]] of steps.entries()){
+    $("log").textContent += "> " + label + "...";
+    let ok = true;
+    await Promise.all([work().catch(() => ok = false), wait(350)]);
+    $("log").textContent += ok ? "\n" : " Offline\n";
+    beep(ok ? 500 + n * 120 : 180, .08);
+    bar(n + 1);
+  }
+      beep(90, .8, .08);
+      setTimeout(() => {
+        setTimeout(() => {
+          boot.hidden = true;
+          page.inert = false;
+          page.classList.add("on");
+          page.onanimationend = e => { if(e.animationName === "tvon") page.classList.remove("on"); };
+          tabs.find(t => t.getAttribute("aria-selected") === "true").focus();
+          show(location.hash.slice(1));
+        }, 400);
+      }, 700);
+};
+</script>
+</body>
+</html>
